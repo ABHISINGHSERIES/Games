@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BEN 10 vs SPIDER-MAN — Rooftop Showdown</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:#fff;font-family:Arial,sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,3vw,32px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.brand{font-size:clamp(17px,3vw,30px);font-weight:900;letter-spacing:.12em;text-shadow:0 0 18px #00ff9d}
+.sub{font-size:10px;letter-spacing:.28em;color:#9db7d0;margin-top:6px}
+.tag{border:1px solid #25ff9a66;background:#03140dcc;padding:9px 12px;border-radius:4px;font-size:10px;letter-spacing:.18em;color:#8affc5}
+.names{display:flex;justify-content:space-between;align-items:end;text-transform:uppercase;font-weight:900;font-size:clamp(18px,4vw,42px);letter-spacing:.04em;text-shadow:0 3px 20px #000}
+.names span:last-child{text-align:right;color:#ff5a66}
+.bottom{display:flex;justify-content:center;align-items:center;gap:12px;pointer-events:auto}
+button{border:1px solid #54ffb2;background:#061a16dd;color:#caffdf;padding:13px 22px;border-radius:3px;font-weight:800;letter-spacing:.16em;cursor:pointer;box-shadow:0 0 24px #00ff9a22}
+button:hover{background:#0b3b2b}
+#status{position:fixed;left:50%;top:20%;transform:translateX(-50%);font-size:clamp(18px,4vw,38px);font-weight:900;letter-spacing:.16em;text-align:center;color:#fff;text-shadow:0 0 22px #00ff9d,0 3px 8px #000;opacity:0;transition:opacity .25s;pointer-events:none}
+#hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.12em;color:#7990a9;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="hud">
+ <div class="top"><div><div class="brand">ROOFTOP SHOWDOWN</div><div class="sub">A FAN-MADE 3D SUPERHERO ANIMATION</div></div><div class="tag">NEON CITY • NIGHT</div></div>
+ <div class="names"><span>BEN 10</span><span>SPIDER-MAN</span></div>
+ <div class="bottom"><button id="replay">↻ REPLAY FIGHT</button><button id="pause">Ⅱ PAUSE</button></div>
+</div>
+<div id="status">FIGHT!</div><div id="hint">BEST VIEW: LANDSCAPE • USE FULL SCREEN FOR THE CINEMATIC SHOT</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030711);scene.fog=new THREE.FogExp2(0x071020,.018);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,220);camera.position.set(0,7,18);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;document.querySelector('#scene').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9fc8ff,0x10101b,2));
+const moon=new THREE.DirectionalLight(0x9bbdff,3);moon.position.set(-8,15,8);moon.castShadow=true;scene.add(moon);
+const greenLight=new THREE.PointLight(0x00ff83,0,15);greenLight.position.set(-3,3,0);scene.add(greenLight);
+const redLight=new THREE.PointLight(0xff234c,1.5,18);redLight.position.set(4,4,0);scene.add(redLight);
+const mat=(c,m=0,r=.65)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const concrete=mat(0x202b3a,.25,.82), dark=mat(0x090f1c,.2,.6), glass= new THREE.MeshStandardMaterial({color:0x12304b,emissive:0x07182b,metalness:.5,roughness:.22});
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),concrete);floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(100,80,0x1b4260,0x10243b);grid.position.y=-.06;scene.add(grid);
+function box(parent,x,y,z,w,h,d,material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+for(let i=0;i<32;i++){let x=(Math.random()-.5)*76,z=-12-Math.random()*38,h=5+Math.random()*24,w=2.5+Math.random()*5;let b=box(scene,x,h/2-0.1,z,w,h,3,mat(0x101b2d,.25,.5));for(let yy=2;yy<h-1;yy+=2.5)for(let xx=-w/2+.5;xx<w/2-.2;xx+=1.15){let win=new THREE.Mesh(new THREE.PlaneGeometry(.55,.9),new THREE.MeshBasicMaterial({color:Math.random()>.35?0x2b8db2:0x172b45}));win.position.set(x+xx,yy,z+1.51);scene.add(win)}}
+function sphere(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function limb(parent,a,b,r1,r2,material){const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,v.length(),12),material);mesh.position.copy(new THREE.Vector3(...a).add(new THREE.Vector3(...b)).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());mesh.castShadow=true;parent.add(mesh);return mesh}
+function makeHero(kind){
+ const g=new THREE.Group();scene.add(g);const isBen=kind==='ben';
+ const suit=mat(isBen?0x151c1b:0xc91e35,.08,.5),blue=mat(0x123c88,.12,.5),black=mat(0x080d13,.2,.4),skin=mat(isBen?0xe2a778:0x9b1a2b),white=mat(0xe9f7ff),green=mat(0x00f78a,.2,.25);
+ sphere(g,0,2.55,0,.48,.57,.38,suit);sphere(g,0,3.25,0,.34,.38,.33,isBen?skin: suit);
+ if(!isBen){sphere(g,-.16,3.3,.28,.09,.12,.05,white);sphere(g,.16,3.3,.28,.09,.12,.05,white);for(let k=-2;k<=2;k++){let line=limb(g,[k*.11,3.58,.02],[k*.14,3.7,.02],.025,.018,black)}}
+ else {sphere(g,0,3.2,.3,.22,.08,.04,skin);box(g,-.05,2.75,.37,.38,.32,.09,green);box(g,-.05,2.75,.43,.25,.19,.05,black);sphere(g,0,2.75,.49,.075,.075,.035,green)}
+ // torso emblem and belt
+ if(isBen){box(g,0,2.08,.02,.58,.14,.42,green);box(g,0,2.55,.37,.22,.25,.06,black)}else{sphere(g,0,2.53,.36,.11,.11,.04,white)}
+ // legs
+ const legMat=isBen?black:blue;
+ limb(g,[-.2,2.15,0],[-.28,1.2,0],.2,.15,legMat);limb(g,[.2,2.15,0],[.28,1.2,0],.2,.15,legMat);
+ box(g,-.28,1.08,.12,.34,.2,.6,black);box(g,.28,1.08,.12,.34,.2,.6,black);
+ // arms
+ const armMat=isBen?suit:suit;
+ const arms=[];
+ for(const side of [-1,1]){const shoulder=sphere(g,side*.52,2.75,0,.22,.24,.23,armMat);const upper=limb(g,[side*.52,2.72,0],[side*.76,2.25,.08],.16,.13,armMat);const fore=limb(g,[side*.76,2.25,.08],[side*.9,1.85,.22],.13,.11,isBen?skin:suit);sphere(g,side*.9,1.83,.22,.14,.13,.14,isBen?skin:suit);arms.push({upper,fore,side})}
+ g.userData={arms,isBen};return g;
+}
+const ben=makeHero('ben'),spider=makeHero('spider');ben.position.set(-3,0,0);spider.position.set(3,0,0);spider.rotation.y=-.25;
+const webMat=new THREE.MeshBasicMaterial({color:0xeaf7ff});const webGeo=new THREE.BufferGeometry();const webLine=new THREE.Line(webGeo,webMat);scene.add(webLine);webLine.visible=false;
+const energy=new THREE.Mesh(new THREE.TorusGeometry(1.1,.07,10,48),new THREE.MeshBasicMaterial({color:0x00ff83}));energy.position.set(-3,2.7,0);energy.visible=false;scene.add(energy);
+const sparks=[];for(let i=0;i<48;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color:i%2?0x00ff99:0xffd36b}));scene.add(p);sparks.push(p)}
+const rainGeo=new THREE.BufferGeometry();const rainN=850;const rainPos=new Float32Array(rainN*3);for(let i=0;i<rainN;i++){rainPos[i*3]=(Math.random()-.5)*50;rainPos[i*3+1]=Math.random()*25;rainPos[i*3+2]=(Math.random()-.5)*40}rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x9acfff,size:.055,transparent:true,opacity:.6}));scene.add(rain);
+let start=performance.now(),paused=false,pauseAt=0;const status=document.querySelector('#status');
+function show(t,msg){status.textContent=msg;status.style.opacity=t>0?1:0}
+function pose(hero,t,mode){const {arms,isBen}=hero.userData;arms.forEach(({upper,fore,side},i)=>{upper.rotation.z=Math.sin(t*3+i)*.18*side;fore.rotation.z=Math.cos(t*3+i)*.15*side});hero.rotation.y=isBen?-.12:.12;if(mode==='punch'){arms[1].fore.rotation.z=-.9;arms[1].upper.rotation.z=-.5}else if(mode==='guard'){arms[0].upper.rotation.z=.7;arms[1].upper.rotation.z=-.7}}
+function animate(now){requestAnimationFrame(animate);if(paused){renderer.render(scene,camera);return}const t=(now-start)/1000;let phase=t%18;let shake=0;ben.position.set(-3,0,0);spider.position.set(3,0,0);ben.rotation.y=0;spider.rotation.y=Math.PI;energy.visible=false;webLine.visible=false;greenLight.intensity=0;
+ if(phase<2){show(phase<1.7?1:0,'FIGHT!');camera.position.set(Math.sin(t*.2)*.6,6.5,18);camera.lookAt(0,2,0);pose(ben,t,'guard');pose(spider,t,'guard')}
+ else if(phase<5){show(0,'');ben.position.x=-3+(phase-2)*1.15;spider.position.x=3-(phase-2)*.5;pose(ben,t,'punch');pose(spider,t,'guard');camera.position.set(-1,5,14);camera.lookAt(0,2,0);shake=.025}
+ else if(phase<7){show(0,'');spider.position.set(1.2,1.1,.3);spider.rotation.z=.8;ben.position.x=-.9;pose(ben,t,'guard');pose(spider,t,'punch');let pts=[new THREE.Vector3(1.2,2.8,.4),new THREE.Vector3(4,5,-3),new THREE.Vector3(6,7,-6)];webGeo.setFromPoints(pts);webLine.visible=true;camera.position.set(0,7,15);camera.lookAt(0,2,0)}
+ else if(phase<10){show(0,'');ben.position.x=-.6;ben.scale.setScalar(1+Math.sin((phase-7)*Math.PI/3)*.15);energy.visible=true;energy.position.set(-.6,2.65,.1);energy.scale.setScalar(1+(phase-7)*.35);greenLight.intensity=4;pose(ben,t,'punch');pose(spider,t,'guard');camera.position.set(-4,5,12);camera.lookAt(-.5,2,0)}
+ else if(phase<13){show(0,'');ben.position.x=-.7;ben.scale.setScalar(1.2);spider.position.x=2.3-(phase-10)*.7;spider.position.y=Math.sin((phase-10)*Math.PI/3)*1.6;pose(ben,t,'punch');pose(spider,t,'guard');energy.visible=true;energy.position.set(-.7,2.7,.3);greenLight.intensity=5;camera.position.set(Math.sin(t)*2,5,13);camera.lookAt(0,2,0);shake=.06}
+ else if(phase<16){show(phase<15?1:0,'ULTIMATE CLASH');ben.position.x=-1;spider.position.x=1;pose(ben,t,'punch');pose(spider,t,'punch');energy.visible=true;energy.position.set(0,2.6,.6);energy.scale.setScalar(1.8);greenLight.intensity=7;for(let i=0;i<sparks.length;i++){let a=i*2.4+t*4;sparks[i].position.set(Math.cos(a)*(1+Math.random()*.3),2.5+Math.sin(a)*1.1,.6+Math.sin(a*2));}camera.position.set(Math.sin(t*2)*.4,4.5,11);camera.lookAt(0,2.2,0);shake=.1}
+ else{show(phase<17.7?1:0,'TO BE CONTINUED');ben.scale.setScalar(1);spider.scale.setScalar(1);ben.position.x=-2;spider.position.x=2;pose(ben,t,'guard');pose(spider,t,'guard');camera.position.set(0,5.5,17);camera.lookAt(0,2,0)}
+ if(shake){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake}
+ const arr=rainGeo.attributes.position.array;for(let i=0;i<rainN;i++){arr[i*3+1]-=.22;if(arr[i*3+1]<0)arr[i*3+1]=22}rainGeo.attributes.position.needsUpdate=true;
+ renderer.render(scene,camera)
+}
+document.querySelector('#replay').onclick=()=>{start=performance.now();show(1,'FIGHT!')};
+document.querySelector('#pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ RESUME':'Ⅱ PAUSE';if(!paused)start=performance.now()-(lastT||0)*1000};
+let lastT=0;requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
